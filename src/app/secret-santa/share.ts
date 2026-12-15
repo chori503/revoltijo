@@ -27,11 +27,12 @@ export function whatsAppLink(text: string, url: string): string {
 export const inviteTitle = (roomName: string): string => `Amigo secreto: ${roomName}`;
 
 /** Mensaje de invitación para WhatsApp y el menú de compartir (el link va aparte, al final) */
-export function inviteMessage(roomName: string): string {
+export function inviteMessage(roomName: string, notes = ''): string {
   return [
     `🎁 ¡Te invitaron a jugar amigo secreto en "${roomName}"!`,
     '',
     'Entra al link, elige tu nombre y descubre a quién te toca regalarle. Solo puedes elegir una vez, así que busca bien el tuyo.',
+    ...(notes ? ['', `📝 Indicaciones: ${notes}`] : []),
     '',
     '🤫 Y no le cuentes a nadie quién te salió.'
   ].join('\n');

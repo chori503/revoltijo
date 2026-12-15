@@ -78,10 +78,10 @@ export class SecretSantaPanelComponent implements OnInit, OnDestroy {
   }
 
   shareLink(room: Room): void {
-    share(inviteTitle(room.name), inviteMessage(room.name), this.participantLink());
+    share(inviteTitle(room.name), inviteMessage(room.name, room.notes), this.participantLink());
   }
 
   whatsApp(room: Room): string {
-    return whatsAppLink(inviteMessage(room.name), this.participantLink());
+    return whatsAppLink(inviteMessage(room.name, room.notes), this.participantLink());
   }
 }

@@ -8,6 +8,7 @@ export const MIN_PARTICIPANTS = 3;
 export const MAX_PARTICIPANTS = 50;
 export const MAX_NAME_LENGTH = 40;
 export const MAX_ROOM_NAME_LENGTH = 60;
+export const MAX_NOTES_LENGTH = 300;
 /** Después de este tiempo la sala vence y la app la borra (ver cleanUpExpiredRooms) */
 export const ROOM_LIFETIME_DAYS = 180;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,6 +30,8 @@ export interface Participant {
 export interface Room {
   id: string;
   name: string;
+  /** Indicaciones opcionales del anfitrión (monto, fecha, reglas). Vacío si no puso nada. */
+  notes: string;
   participants: Participant[];
   /** id del participante -> true cuando ya vio a su amigo secreto */
   claimed: Record<string, boolean>;
@@ -37,6 +40,7 @@ export interface Room {
 export interface SavedRoom {
   id: string;
   name: string;
+  notes?: string;
   key: string;
   createdAt: number;
 }
@@ -66,7 +70,7 @@ export class SecretSantaService {
   // =========================
   // CREAR
   // =========================
-  async createRoom(roomName: string, names: string[]): Promise<SavedRoom> {
+  async createRoom(roomName: string, names: string[], notes = ''): Promise<SavedRoom> {
     const { doc, writeBatch, serverTimestamp, Timestamp } = await import('firebase/firestore');
     const db = await this.firestore();
 
@@ -86,6 +90,7 @@ export class SecretSantaService {
       const batch = writeBatch(db);
       batch.set(doc(db, ROOMS, roomId), {
         name: roomName,
+        ...(notes ? { notes } : {}),
         participants,
         ids: participants.map(p => p.id),
         claimed: {},
@@ -106,7 +111,7 @@ export class SecretSantaService {
       }
     }
 
-    const saved: SavedRoom = { id: roomId, name: roomName, key, createdAt: Date.now() };
+    const saved: SavedRoom = { id: roomId, name: roomName, notes, key, createdAt: Date.now() };
     this.saveMyRoom(saved);
     return saved;
   }
@@ -218,8 +223,14 @@ export class SecretSantaService {
   // =========================
   // MEMORIA LOCAL
   // =========================
+  /** Salas creadas en este dispositivo. Las vencidas se quitan solas de la lista. */
   myRooms(): SavedRoom[] {
-    return this.read<SavedRoom[]>(MY_ROOMS_KEY, []);
+    const all = this.read<SavedRoom[]>(MY_ROOMS_KEY, []);
+    const alive = all.filter(r => Date.now() - r.createdAt < ROOM_LIFETIME_DAYS * DAY_MS);
+    if (alive.length !== all.length) {
+      this.write(MY_ROOMS_KEY, alive);
+    }
+    return alive;
   }
 
   myRoom(roomId: string): SavedRoom | undefined {
@@ -291,6 +302,7 @@ export class SecretSantaService {
     return {
       id,
       name: String(data['name'] ?? ''),
+      notes: String(data['notes'] ?? ''),
       participants: Array.isArray(data['participants']) ? data['participants'] : [],
       claimed: data['claimed'] ?? {}
     };

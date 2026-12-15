@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import {
-  MAX_NAME_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
+  MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
 } from '../secret-santa.service';
 import { canShare, copyText, inviteMessage, inviteTitle, share, whatsAppLink } from '../share';
 
@@ -25,9 +25,11 @@ export class SecretSantaCreateComponent implements OnInit {
   readonly minParticipants = MIN_PARTICIPANTS;
   readonly maxNameLength = MAX_NAME_LENGTH;
   readonly maxRoomNameLength = MAX_ROOM_NAME_LENGTH;
+  readonly maxNotesLength = MAX_NOTES_LENGTH;
   readonly canShare = canShare();
 
   roomName = '';
+  notes = '';
   newName = '';
   readonly names = signal<string[]>([]);
   readonly nameError = signal('');
@@ -97,7 +99,7 @@ export class SecretSantaCreateComponent implements OnInit {
     this.creating.set(true);
     this.generalError.set('');
     try {
-      const room = await this.secretSanta.createRoom(roomName, this.names());
+      const room = await this.secretSanta.createRoom(roomName, this.names(), this.notes.trim());
       this.createdRoom.set(room);
       this.myRooms.set(this.secretSanta.myRooms());
       window.scrollTo({ top: 0 });
@@ -111,6 +113,7 @@ export class SecretSantaCreateComponent implements OnInit {
   startOver(): void {
     this.createdRoom.set(null);
     this.roomName = '';
+    this.notes = '';
     this.names.set([]);
     this.copied.set(null);
   }
@@ -139,11 +142,11 @@ export class SecretSantaCreateComponent implements OnInit {
   }
 
   shareLink(room: SavedRoom): void {
-    share(inviteTitle(room.name), inviteMessage(room.name), this.participantLink(room));
+    share(inviteTitle(room.name), inviteMessage(room.name, room.notes), this.participantLink(room));
   }
 
   whatsApp(room: SavedRoom): string {
-    return whatsAppLink(inviteMessage(room.name), this.participantLink(room));
+    return whatsAppLink(inviteMessage(room.name, room.notes), this.participantLink(room));
   }
 
   private errorMessage(e: unknown): string {
