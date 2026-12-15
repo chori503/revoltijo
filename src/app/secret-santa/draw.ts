@@ -16,10 +16,11 @@ export function drawPairs<T>(participants: readonly T[]): Array<{ giver: T; rece
   return order.map((giver, i) => ({ giver, receiver: order[(i + 1) % order.length] }));
 }
 
-export function shortId(): string {
-  const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
+/** Sin letras que se confunden (0/o, 1/l/i): fácil de leer y dictar. 31 símbolos. */
+export function shortId(length = 8): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
   let id = '';
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < length; i++) {
     id += alphabet[randomInt(alphabet.length)];
   }
   return id;

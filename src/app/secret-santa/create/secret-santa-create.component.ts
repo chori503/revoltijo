@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal,
 import {
   MAX_NAME_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
 } from '../secret-santa.service';
-import { canShare, copyText, share, whatsAppLink } from '../share';
+import { canShare, copyText, inviteMessage, inviteTitle, share, whatsAppLink } from '../share';
 
 type LinkKind = 'participants' | 'panel';
 
@@ -130,10 +130,6 @@ export class SecretSantaCreateComponent implements OnInit {
     return `/amigo-secreto/${room.id}/panel`;
   }
 
-  inviteMessage(room: SavedRoom): string {
-    return `Amigo secreto "${room.name}": entra, elige tu nombre y descubre a quién le regalas.`;
-  }
-
   async copyLink(kind: LinkKind, room: SavedRoom): Promise<void> {
     const url = kind === 'participants' ? this.participantLink(room) : this.panelLink(room);
     if (await copyText(url)) {
@@ -143,11 +139,11 @@ export class SecretSantaCreateComponent implements OnInit {
   }
 
   shareLink(room: SavedRoom): void {
-    share(`Amigo secreto: ${room.name}`, this.inviteMessage(room), this.participantLink(room));
+    share(inviteTitle(room.name), inviteMessage(room.name), this.participantLink(room));
   }
 
   whatsApp(room: SavedRoom): string {
-    return whatsAppLink(this.inviteMessage(room), this.participantLink(room));
+    return whatsAppLink(inviteMessage(room.name), this.participantLink(room));
   }
 
   private errorMessage(e: unknown): string {

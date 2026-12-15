@@ -20,5 +20,19 @@ export async function share(title: string, text: string, url: string): Promise<v
 }
 
 export function whatsAppLink(text: string, url: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+  return `https://wa.me/?text=${encodeURIComponent(`${text}\n\n${url}`)}`;
+}
+
+/** Título del menú de compartir */
+export const inviteTitle = (roomName: string): string => `Amigo secreto: ${roomName}`;
+
+/** Mensaje de invitación para WhatsApp y el menú de compartir (el link va aparte, al final) */
+export function inviteMessage(roomName: string): string {
+  return [
+    `🎁 ¡Te invitaron a jugar amigo secreto en "${roomName}"!`,
+    '',
+    'Entra al link, elige tu nombre y descubre a quién te toca regalarle. Solo puedes elegir una vez, así que busca bien el tuyo.',
+    '',
+    '🤫 Y no le cuentes a nadie quién te salió.'
+  ].join('\n');
 }

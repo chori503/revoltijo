@@ -46,6 +46,16 @@ describe('crypto', () => {
     expect(await decrypt(encrypted, key)).toBe('María José');
   });
 
+  it('la clave del link es corta y legible', () => {
+    expect(generateKey()).toMatch(/^[a-hj-km-np-z2-9]{12}$/);
+  });
+
+  it('sigue leyendo salas viejas con la clave larga', async () => {
+    const legacyKey = 'w_Pl6R_DakfcBYMPJ66_8w';
+    const encrypted = await encrypt('Beto', legacyKey);
+    expect(await decrypt(encrypted, legacyKey)).toBe('Beto');
+  });
+
   it('falla con otra clave', async () => {
     const encrypted = await encrypt('Beto', await generateKey());
     await expect(decrypt(encrypted, await generateKey())).rejects.toBeTruthy();

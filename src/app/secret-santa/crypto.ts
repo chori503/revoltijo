@@ -4,19 +4,31 @@
  * La clave se genera en el navegador del anfitrión y solo viaja en el link,
  * después del "#". Esa parte del link nunca se manda a ningún servidor,
  * así que Firestore guarda las asignaciones sin poder leerlas.
+ *
+ * La clave del link es corta (12 caracteres, ~59 bits) para que el link sea amigable.
+ * PBKDF2 la estira a una clave AES de 128 bits y hace lento probar claves a la fuerza.
  */
+import { shortId } from './draw';
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
+
+const KEY_LENGTH = 12;
+/** Las salas creadas antes usaban la clave AES completa en el link (16 bytes en base64url) */
+const LEGACY_KEY_LENGTH = 22;
+const PBKDF2_SALT = textEncoder.encode('revoltijo/secret-santa');
+const PBKDF2_ITERATIONS = 150_000;
 
 export interface Encrypted {
   iv: string;
   data: string;
 }
 
-export async function generateKey(): Promise<string> {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return toBase64Url(bytes);
+/** Se deriva una sola vez por clave aunque se cifren muchos nombres */
+const derivedKeys = new Map<string, Promise<CryptoKey>>();
+
+export function generateKey(): string {
+  return shortId(KEY_LENGTH);
 }
 
 export async function encrypt(text: string, key: string): Promise<Encrypted> {
@@ -37,7 +49,27 @@ export async function decrypt(encrypted: Encrypted, key: string): Promise<string
 }
 
 function importKey(key: string): Promise<CryptoKey> {
+  let cached = derivedKeys.get(key);
+  if (!cached) {
+    cached = key.length === LEGACY_KEY_LENGTH ? importRawKey(key) : deriveKey(key);
+    derivedKeys.set(key, cached);
+  }
+  return cached;
+}
+
+function importRawKey(key: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', fromBase64Url(key), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+async function deriveKey(key: string): Promise<CryptoKey> {
+  const material = await crypto.subtle.importKey('raw', textEncoder.encode(key), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: PBKDF2_SALT, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    material,
+    { name: 'AES-GCM', length: 128 },
+    false,
+    ['encrypt', 'decrypt']
+  );
 }
 
 function toBase64Url(bytes: Uint8Array): string {

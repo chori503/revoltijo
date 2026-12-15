@@ -11,6 +11,8 @@ export const MAX_ROOM_NAME_LENGTH = 60;
 /** Después de este tiempo la sala vence y la app la borra (ver cleanUpExpiredRooms) */
 export const ROOM_LIFETIME_DAYS = 180;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const ROOM_ID_LENGTH = 8;
+const MAX_ID_ATTEMPTS = 3;
 const CLEANUP_BATCH = 5;
 const LAST_CLEANUP_KEY = 'secretSanta.lastCleanup';
 
@@ -65,31 +67,46 @@ export class SecretSantaService {
   // CREAR
   // =========================
   async createRoom(roomName: string, names: string[]): Promise<SavedRoom> {
-    const { doc, collection, writeBatch, serverTimestamp, Timestamp } = await import('firebase/firestore');
+    const { doc, writeBatch, serverTimestamp, Timestamp } = await import('firebase/firestore');
     const db = await this.firestore();
 
     const participants: Participant[] = names.map(name => ({ id: shortId(), name }));
     const pairs = drawPairs(participants);
-    const key = await generateKey();
+    const key = generateKey();
     const expiresAt = Timestamp.fromMillis(Date.now() + ROOM_LIFETIME_DAYS * DAY_MS);
+    // Se cifra una sola vez: si el id choca y se reintenta, las asignaciones son las mismas
+    const assignments = await Promise.all(pairs.map(async ({ giver, receiver }) =>
+      ({ giverId: giver.id, encrypted: await encrypt(receiver.name, key) })));
 
-    const roomRef = doc(collection(db, ROOMS));
-    const batch = writeBatch(db);
-    batch.set(roomRef, {
-      name: roomName,
-      participants,
-      ids: participants.map(p => p.id),
-      claimed: {},
-      createdAt: serverTimestamp(),
-      expiresAt
-    });
-    for (const { giver, receiver } of pairs) {
-      const encrypted = await encrypt(receiver.name, key);
-      batch.set(doc(db, ROOMS, roomRef.id, ASSIGNMENTS, giver.id), { ...encrypted, expiresAt });
+    // Id corto para un link amigable. Con 31^8 combinaciones es casi imposible que se repita,
+    // pero si pasa, la regla de Firestore rechaza el lote (la sala ya existe) y probamos con otro.
+    let roomId = '';
+    for (let attempt = 1; ; attempt++) {
+      roomId = shortId(ROOM_ID_LENGTH);
+      const batch = writeBatch(db);
+      batch.set(doc(db, ROOMS, roomId), {
+        name: roomName,
+        participants,
+        ids: participants.map(p => p.id),
+        claimed: {},
+        createdAt: serverTimestamp(),
+        expiresAt
+      });
+      for (const { giverId, encrypted } of assignments) {
+        batch.set(doc(db, ROOMS, roomId, ASSIGNMENTS, giverId), { ...encrypted, expiresAt });
+      }
+      try {
+        await batch.commit();
+        break;
+      } catch (e) {
+        const taken = (e as { code?: string }).code === 'permission-denied';
+        if (!taken || attempt >= MAX_ID_ATTEMPTS) {
+          await this.withNetwork(() => Promise.reject(e));
+        }
+      }
     }
-    await this.withNetwork(() => batch.commit());
 
-    const saved: SavedRoom = { id: roomRef.id, name: roomName, key, createdAt: Date.now() };
+    const saved: SavedRoom = { id: roomId, name: roomName, key, createdAt: Date.now() };
     this.saveMyRoom(saved);
     return saved;
   }

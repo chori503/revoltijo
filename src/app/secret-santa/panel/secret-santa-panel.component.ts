@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Room, SecretSantaError, SecretSantaErrorCode, SecretSantaService } from '../secret-santa.service';
-import { canShare, copyText, share, whatsAppLink } from '../share';
+import { canShare, copyText, inviteMessage, inviteTitle, share, whatsAppLink } from '../share';
 
 @Component({
   selector: 'app-secret-santa-panel',
@@ -70,10 +70,6 @@ export class SecretSantaPanelComponent implements OnInit, OnDestroy {
     return this.secretSanta.participantLink(this.roomId, this.key());
   }
 
-  private inviteMessage(room: Room): string {
-    return `Amigo secreto "${room.name}": entra, elige tu nombre y descubre a quién le regalas.`;
-  }
-
   async copyLink(): Promise<void> {
     if (await copyText(this.participantLink())) {
       this.copied.set(true);
@@ -82,10 +78,10 @@ export class SecretSantaPanelComponent implements OnInit, OnDestroy {
   }
 
   shareLink(room: Room): void {
-    share(`Amigo secreto: ${room.name}`, this.inviteMessage(room), this.participantLink());
+    share(inviteTitle(room.name), inviteMessage(room.name), this.participantLink());
   }
 
   whatsApp(room: Room): string {
-    return whatsAppLink(this.inviteMessage(room), this.participantLink());
+    return whatsAppLink(inviteMessage(room.name), this.participantLink());
   }
 }
