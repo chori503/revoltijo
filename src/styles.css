@@ -1,19 +1,19 @@
 /* =========================
    PALETA DEL PROYECTO
    Fondo: coral #e15b64 -> durazno #f8b26a sobre crema #fffaaa
-   Cartas: verde azulado #0b5c5c, morado #4a1d78 y tinta oscura #1c1230
+   Cartas: verde azulado #0b5c5c, vino #8a2c4a y tinta oscura #1c1230
    Se define global para que también la usen los modales (se dibujan fuera de los componentes).
 ========================= */
 :root {
   --coral: #e15b64;
   --coral-dark: #c94550;
-  --durazno: #f8b26a;
-  --crema: #fffaaa;
+  --peach: #f8b26a;
+  --cream: #fffaaa;
   --teal: #0b5c5c;
   --teal-dark: #084848;
-  --morado: #4a1d78;
-  --morado-dark: #3a1660;
-  --tinta: #1c1230;
+  --wine: #8a2c4a;
+  --wine-dark: #6e2039;
+  --ink: #1c1230;
 }
 
 /* You can add global styles to this file, and also import other style files */
@@ -117,35 +117,36 @@ body::before {
 }
 /* =========================
    BASE COMPARTIDA (inicio, ruleta, amigo secreto)
-   Mismo lenguaje que la lotería: bordes de tinta, sombra sólida, Rye para títulos.
+   Mismo lenguaje que la lotería: bordes de tinta, sombra sólida, Bricolage Grotesque para títulos.
    Radio único: 10px en botones e inputs, 16px en paneles.
 ========================= */
 body {
   font-family: 'Outfit', system-ui, sans-serif;
-  color: var(--tinta);
+  color: var(--ink);
 }
 
 .display {
-  font-family: 'Rye', 'Georgia', serif;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-.btn-feria {
+.btn-fair {
   --face: var(--teal);
   --face-hover: var(--teal-dark);
-  --ink: var(--crema);
+  --label: var(--cream);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
   padding: 0.7em 1.4em;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--face);
-  box-shadow: 0 5px 0 var(--tinta);
-  color: var(--ink);
-  font-family: 'Rye', 'Georgia', serif;
+  box-shadow: 0 5px 0 var(--ink);
+  color: var(--label);
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-weight: 700;
   font-size: clamp(16px, calc(1vw + 10px), 22px);
   line-height: 1.1;
   white-space: nowrap;
@@ -154,32 +155,32 @@ body {
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
 }
-.btn-feria:hover { background: var(--face-hover); }
-.btn-feria:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tinta); }
-.btn-feria:focus-visible { outline: 3px solid var(--morado); outline-offset: 4px; }
-.btn-feria:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 0 5px 0 var(--tinta); }
-.btn-feria.coral { --face: var(--coral); --face-hover: var(--coral-dark); }
-.btn-feria.morado { --face: var(--morado); --face-hover: var(--morado-dark); }
-.btn-feria.ghost { --face: #fffdf0; --face-hover: #fff6c8; --ink: var(--tinta); font-family: 'Outfit', system-ui, sans-serif; font-weight: 600; font-size: 15px; padding: 0.55em 1em; box-shadow: 0 3px 0 var(--tinta); }
-.btn-feria.ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+.btn-fair:hover { background: var(--face-hover); }
+.btn-fair:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn-fair:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }
+.btn-fair:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 0 5px 0 var(--ink); }
+.btn-fair.coral { --face: var(--coral); --face-hover: var(--coral-dark); }
+.btn-fair.wine { --face: var(--wine); --face-hover: var(--wine-dark); }
+.btn-fair.ghost { --face: #fffdf0; --face-hover: #fff6c8; --label: var(--ink); font-family: 'Outfit', system-ui, sans-serif; font-weight: 600; font-size: 15px; padding: 0.55em 1em; box-shadow: 0 3px 0 var(--ink); }
+.btn-fair.ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 
 .back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px 6px 8px;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   background: #fffdf0;
-  color: var(--tinta);
+  color: var(--ink);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  box-shadow: 0 3px 0 var(--tinta);
+  box-shadow: 0 3px 0 var(--ink);
 }
-.back-link:hover { color: var(--tinta); background: #fff6c8; }
-.back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+.back-link:hover { color: var(--ink); background: #fff6c8; }
+.back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-feria, .back-link { transition: none; }
+  .btn-fair, .back-link { transition: none; }
 }

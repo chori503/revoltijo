@@ -14,10 +14,10 @@
   display: inline-block;
   margin: 0 0 14px;
   padding: 4px 14px 6px;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
-  background: var(--tinta);
-  color: var(--crema);
+  background: var(--ink);
+  color: var(--cream);
   font-size: clamp(18px, 2vw, 24px);
   line-height: 1;
   transform: rotate(-2deg);
@@ -28,7 +28,7 @@
   margin: 0;
   font-size: clamp(34px, 6vw, 64px);
   line-height: 1.1;
-  color: var(--tinta);
+  color: var(--ink);
 }
 
 .home-sub {
@@ -53,27 +53,27 @@
   position: relative;
   display: flex;
   overflow: hidden;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 16px;
-  box-shadow: 0 6px 0 var(--tinta);
-  color: var(--crema);
+  box-shadow: 0 6px 0 var(--ink);
+  color: var(--cream);
   text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 a.tile:hover {
-  color: var(--crema);
+  color: var(--cream);
   transform: translateY(-3px);
-  box-shadow: 0 9px 0 var(--tinta);
+  box-shadow: 0 9px 0 var(--ink);
 }
 
 a.tile:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 var(--tinta);
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 a.tile:focus-visible {
-  outline: 3px solid var(--morado);
+  outline: 3px solid var(--wine);
   outline-offset: 4px;
 }
 
@@ -136,7 +136,7 @@ a.tile:focus-visible {
   height: clamp(170px, 32vh, 320px);
   width: auto;
   aspect-ratio: 336 / 474;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 5px 0 rgba(28, 18, 48, 0.55);
@@ -155,11 +155,11 @@ a.tile:focus-visible {
 }
 
 /* ---------- Amigo secreto ---------- */
-.tile-amigo {
+.tile-secret-santa {
   align-items: center;
   gap: 20px;
   padding: 24px clamp(20px, 2.6vw, 32px);
-  background: var(--morado);
+  background: var(--wine);
 }
 
 .tile-icon {
@@ -168,47 +168,37 @@ a.tile:focus-visible {
   place-items: center;
   width: clamp(64px, 7vw, 88px);
   aspect-ratio: 1;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 16px;
-  background: var(--durazno);
-  color: var(--tinta);
+  background: var(--peach);
+  color: var(--ink);
   font-size: clamp(32px, 3.6vw, 44px);
-  box-shadow: 0 4px 0 var(--tinta);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
-.is-soon {
-  cursor: default;
+.tile-secret-santa:hover .tile-icon {
+  transform: rotate(-8deg) scale(1.05);
 }
 
-.is-soon .tile-icon {
-  filter: saturate(0.6);
-}
-
-.soon {
-  margin-top: 4px;
-  padding: 3px 10px;
-  border: 2px solid var(--crema);
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--crema);
+.tile-icon {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ---------- Ruleta ---------- */
-.tile-ruleta {
+.tile-roulette {
   align-items: center;
   gap: 20px;
   padding: 24px clamp(20px, 2.6vw, 32px);
   background: var(--coral);
 }
 
-.tile-ruleta .tile-text {
+.tile-roulette .tile-text {
   color: rgba(28, 18, 48, 0.8);
 }
 
-.tile-ruleta,
-.tile-ruleta:hover {
-  color: var(--tinta);
+.tile-roulette,
+.tile-roulette:hover {
+  color: var(--ink);
 }
 
 .mini-wheel {
@@ -216,13 +206,13 @@ a.tile:focus-visible {
   position: relative;
   width: clamp(76px, 8vw, 104px);
   aspect-ratio: 1;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 50%;
   background: conic-gradient(
-    var(--teal) 0 60deg, var(--crema) 0 120deg, var(--morado) 0 180deg,
-    var(--durazno) 0 240deg, var(--teal-dark) 0 300deg, #fffdf0 0 360deg
+    var(--teal) 0 60deg, var(--cream) 0 120deg, var(--wine) 0 180deg,
+    var(--peach) 0 240deg, var(--teal-dark) 0 300deg, #fffdf0 0 360deg
   );
-  box-shadow: 0 4px 0 var(--tinta);
+  box-shadow: 0 4px 0 var(--ink);
   transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -230,12 +220,12 @@ a.tile:focus-visible {
   content: "";
   position: absolute;
   inset: 36%;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--crema);
+  background: var(--cream);
 }
 
-.tile-ruleta:hover .mini-wheel {
+.tile-roulette:hover .mini-wheel {
   transform: rotate(300deg);
 }
 
@@ -264,7 +254,8 @@ a.tile:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .tile,
   .fan-card,
-  .mini-wheel {
+  .mini-wheel,
+  .tile-icon {
     transition: none;
   }
 
@@ -272,7 +263,7 @@ a.tile:focus-visible {
     transform: rotate(calc(var(--i) * 11deg)) translateX(calc(var(--i) * 18%));
   }
 
-  .tile-ruleta:hover .mini-wheel {
+  .tile-roulette:hover .mini-wheel {
     transform: none;
   }
 }

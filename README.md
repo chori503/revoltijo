@@ -5,7 +5,7 @@ Un poco de todo para jugar con tu gente: lotería, amigo secreto y ruleta en una
 ## Juegos
 
 - **Lotería**: el juego principal. Canta las cartas con versos y verifica los tableros ganadores.
-- **Amigo secreto** (en construcción): crea una sala, comparte el link y cada participante descubre a quién le regala.
+- **Amigo secreto**: crea una sala, comparte el link y cada participante descubre a quién le regala.
 - **Ruleta**: escribe las opciones y gira. Las opciones se guardan en el navegador.
 
 ## Descripción

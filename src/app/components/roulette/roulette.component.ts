@@ -2,27 +2,29 @@ import {
   AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild
 } from '@angular/core';
 
-const STORAGE_KEY = 'ruleta.opciones';
+const STORAGE_KEY = 'roulette.options';
+// Clave anterior: se lee una vez para no perder las opciones guardadas
+const LEGACY_STORAGE_KEY = 'ruleta.opciones';
 const MAX_OPTIONS = 24;
 const MAX_LABEL = 28;
 
 /** Colores de la paleta, en orden, con el color de texto que contrasta con cada uno */
 const SEGMENT_COLORS: Array<{ fill: string; text: string }> = [
   { fill: '#0b5c5c', text: '#fffaaa' }, // teal
-  { fill: '#f8b26a', text: '#1c1230' }, // durazno
-  { fill: '#4a1d78', text: '#fffaaa' }, // morado
+  { fill: '#f8b26a', text: '#1c1230' }, // peach
+  { fill: '#8a2c4a', text: '#fffaaa' }, // wine
   { fill: '#e15b64', text: '#1c1230' }, // coral
-  { fill: '#fffdf0', text: '#1c1230' }  // crema
+  { fill: '#fffdf0', text: '#1c1230' }  // cream
 ];
 
 @Component({
-  selector: 'app-ruleta',
-  templateUrl: './ruleta.component.html',
-  styleUrls: ['./ruleta.component.css'],
+  selector: 'app-roulette',
+  templateUrl: './roulette.component.html',
+  styleUrls: ['./roulette.component.css'],
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager
 })
-export class RuletaComponent implements AfterViewInit, OnDestroy {
+export class RouletteComponent implements AfterViewInit, OnDestroy {
   @ViewChild('wheel') wheelRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('newOptionInput') newOptionRef?: ElementRef<HTMLInputElement>;
 
@@ -264,7 +266,7 @@ export class RuletaComponent implements AfterViewInit, OnDestroy {
   // =========================
   private loadOptions(): string[] {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
       if (Array.isArray(parsed) && parsed.every(o => typeof o === 'string')) {
         return parsed.slice(0, MAX_OPTIONS);

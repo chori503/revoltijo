@@ -1,0 +1,155 @@
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import {
+  MAX_NAME_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
+} from '../secret-santa.service';
+import { canShare, copyText, share, whatsAppLink } from '../share';
+
+type LinkKind = 'participants' | 'panel';
+
+@Component({
+  selector: 'app-secret-santa-create',
+  templateUrl: './secret-santa-create.component.html',
+  styleUrls: ['../secret-santa.css', './secret-santa-create.component.css'],
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager
+})
+export class SecretSantaCreateComponent implements OnInit {
+  private readonly secretSanta = inject(SecretSantaService);
+  @ViewChild('nameInput') nameInputRef?: ElementRef<HTMLInputElement>;
+
+  readonly isConfigured = this.secretSanta.isConfigured;
+  readonly minParticipants = MIN_PARTICIPANTS;
+  readonly maxNameLength = MAX_NAME_LENGTH;
+  readonly maxRoomNameLength = MAX_ROOM_NAME_LENGTH;
+  readonly canShare = canShare();
+
+  roomName = '';
+  newName = '';
+  readonly names = signal<string[]>([]);
+  readonly nameError = signal('');
+  readonly roomNameError = signal('');
+  readonly generalError = signal('');
+  readonly creating = signal(false);
+  readonly createdRoom = signal<SavedRoom | null>(null);
+  readonly copied = signal<LinkKind | null>(null);
+  readonly myRooms = signal(this.secretSanta.myRooms());
+
+  ngOnInit(): void {
+    // Limpieza de salas vencidas por debajo: no se espera ni se muestra nada
+    void this.secretSanta.cleanUpExpiredRooms();
+  }
+
+  /** Acepta varios nombres a la vez, separados por coma o salto de línea (útil al pegar una lista) */
+  addName(): void {
+    const parts = this.newName.split(/[,\n]/).map(n => n.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    if (parts.length === 0) {
+      return;
+    }
+    this.nameError.set('');
+    const current = [...this.names()];
+    for (const name of parts) {
+      if (current.length >= MAX_PARTICIPANTS) {
+        this.nameError.set(`Máximo ${MAX_PARTICIPANTS} participantes.`);
+        break;
+      }
+      if (current.some(n => n.toLowerCase() === name.toLowerCase())) {
+        this.nameError.set(`"${name}" ya está en la lista. Si hay dos personas con el mismo nombre, agrega su apellido.`);
+        continue;
+      }
+      current.push(name.slice(0, MAX_NAME_LENGTH));
+    }
+    if (current.length !== this.names().length) {
+      this.names.set(current);
+      this.newName = '';
+    }
+    this.nameInputRef?.nativeElement.focus();
+  }
+
+  removeName(index: number): void {
+    this.names.update(list => list.filter((_, i) => i !== index));
+  }
+
+  clearNameError(): void {
+    this.nameError.set('');
+  }
+
+  async create(): Promise<void> {
+    if (this.creating()) {
+      return;
+    }
+    // Si dejó un nombre escrito sin agregar, lo agregamos por él
+    if (this.newName.trim()) {
+      this.addName();
+    }
+    const roomName = this.roomName.trim();
+    this.roomNameError.set(roomName ? '' : 'Ponle un nombre a la sala.');
+    if (this.names().length < MIN_PARTICIPANTS) {
+      this.nameError.set(`Agrega al menos ${MIN_PARTICIPANTS} participantes.`);
+    }
+    if (!roomName || this.names().length < MIN_PARTICIPANTS) {
+      return;
+    }
+
+    this.creating.set(true);
+    this.generalError.set('');
+    try {
+      const room = await this.secretSanta.createRoom(roomName, this.names());
+      this.createdRoom.set(room);
+      this.myRooms.set(this.secretSanta.myRooms());
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      this.generalError.set(this.errorMessage(e));
+    } finally {
+      this.creating.set(false);
+    }
+  }
+
+  startOver(): void {
+    this.createdRoom.set(null);
+    this.roomName = '';
+    this.names.set([]);
+    this.copied.set(null);
+  }
+
+  // =========================
+  // COMPARTIR
+  // =========================
+  participantLink(room: SavedRoom): string {
+    return this.secretSanta.participantLink(room.id, room.key);
+  }
+
+  panelLink(room: SavedRoom): string {
+    return this.secretSanta.panelLink(room.id, room.key);
+  }
+
+  panelRoute(room: SavedRoom): string {
+    return `/amigo-secreto/${room.id}/panel`;
+  }
+
+  inviteMessage(room: SavedRoom): string {
+    return `Amigo secreto "${room.name}": entra, elige tu nombre y descubre a quién le regalas.`;
+  }
+
+  async copyLink(kind: LinkKind, room: SavedRoom): Promise<void> {
+    const url = kind === 'participants' ? this.participantLink(room) : this.panelLink(room);
+    if (await copyText(url)) {
+      this.copied.set(kind);
+      setTimeout(() => this.copied.set(null), 2200);
+    }
+  }
+
+  shareLink(room: SavedRoom): void {
+    share(`Amigo secreto: ${room.name}`, this.inviteMessage(room), this.participantLink(room));
+  }
+
+  whatsApp(room: SavedRoom): string {
+    return whatsAppLink(this.inviteMessage(room), this.participantLink(room));
+  }
+
+  private errorMessage(e: unknown): string {
+    if (e instanceof SecretSantaError && e.code === 'not-configured') {
+      return 'El amigo secreto todavía no está conectado a la base de datos.';
+    }
+    return 'No se pudo crear la sala. Revisa tu conexión a internet e intenta de nuevo.';
+  }
+}

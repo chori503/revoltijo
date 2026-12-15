@@ -31,7 +31,7 @@
    TEXTO
 ========================= */
 .card-name {
-  color: var(--tinta);
+  color: var(--ink);
   font-size: clamp(26px, 4.5vw, 48px);
   line-height: 1.15;
   text-align: center;
@@ -43,7 +43,7 @@
 }
 
 .loteria-script {
-  color: var(--tinta);
+  color: var(--ink);
   font-size: clamp(17px, 2.2vw, 26px);
   line-height: 1.35;
   text-align: center;
@@ -87,7 +87,7 @@
 }
 
 .stage-progress ::ng-deep .ant-progress-text {
-  color: var(--tinta) !important;
+  color: var(--ink) !important;
 }
 
 .stage-progress ::ng-deep .ant-progress-inner {
@@ -115,7 +115,7 @@
 }
 
 .key-hint kbd {
-  color: var(--tinta);
+  color: var(--ink);
   display: inline-block;
   padding: 1px 6px;
   font-family: inherit;
@@ -204,7 +204,7 @@
 }
 
 .icon-btn:focus-visible {
-  outline: 3px solid var(--durazno);
+  outline: 3px solid var(--peach);
   outline-offset: 1px;
 }
 
@@ -228,12 +228,13 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 0.55em 1.1em;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
-  background: var(--crema);
-  box-shadow: 0 4px 0 var(--tinta);
-  color: var(--tinta);
-  font-family: 'Rye', 'Georgia', serif;
+  background: var(--cream);
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-weight: 700;
   font-size: clamp(14px, calc(0.8vw + 10px), 20px);
   white-space: nowrap;
   cursor: pointer;
@@ -286,7 +287,7 @@
   display: block;
   margin: 0 0 8px;
   font-weight: 600;
-  color: var(--tinta);
+  color: var(--ink);
 }
 
 .card-search {
@@ -302,24 +303,24 @@
 
 .table-btn {
   padding: 6px 14px;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 8px;
   background: #fff;
-  color: var(--tinta);
+  color: var(--ink);
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--tinta);
+  box-shadow: 0 3px 0 var(--ink);
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 .table-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--tinta);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 .table-btn.is-winner {
   background: var(--teal);
-  color: var(--crema);
+  color: var(--cream);
 }
 
 .table-btn.is-loser {
@@ -328,7 +329,7 @@
 }
 
 .table-btn.is-selected {
-  outline: 3px solid var(--durazno);
+  outline: 3px solid var(--peach);
   outline-offset: 2px;
 }
 
@@ -373,10 +374,10 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 50%;
   background: var(--teal);
-  color: var(--crema);
+  color: var(--cream);
   font-size: 12px;
   font-weight: 700;
 }
@@ -403,7 +404,7 @@
 
 .setting-label {
   font-size: 15px;
-  color: var(--tinta);
+  color: var(--ink);
 }
 
 .setting-note {
@@ -493,7 +494,7 @@
   justify-content: center;
 }
 
-/* La paleta del proyecto (--coral, --teal, --tinta, ...) está en src/styles.css:
+/* La paleta del proyecto (--coral, --teal, --ink, ...) está en src/styles.css:
    es global porque los modales se dibujan fuera de este componente. */
 
 /* =========================
@@ -510,12 +511,13 @@
   justify-content: center;
   min-width: 220px;
   padding: 0.7em 1.5em;
-  border: 2px solid var(--tinta);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--face);
-  box-shadow: 0 5px 0 var(--tinta);
-  color: var(--crema);
-  font-family: 'Rye', 'Georgia', serif;
+  box-shadow: 0 5px 0 var(--ink);
+  color: var(--cream);
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-weight: 700;
   font-size: clamp(16px, calc(1.2vw + 10px), 24px);
   line-height: 1.1;
   white-space: nowrap;
@@ -531,11 +533,11 @@
 
 .btn-loteria:active {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--tinta);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 .btn-loteria:focus-visible {
-  outline: 3px solid var(--durazno);
+  outline: 3px solid var(--peach);
   outline-offset: 4px;
 }
 
@@ -553,8 +555,8 @@
 
 /* Volver a jugar: morado de los fondos de carta */
 .btn-again {
-  --face: var(--morado);
-  --face-hover: var(--morado-dark);
+  --face: var(--wine);
+  --face-hover: var(--wine-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {

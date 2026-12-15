@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Reglas del amigo secreto de Revoltijo.
+// Pégalas en: consola de Firebase > Firestore Database > Reglas > Publicar.
+//
+// - Nadie puede listar salas: solo entra quien tiene el link (el id es imposible de adivinar).
+// - Una sala no se puede editar, salvo para marcar UN participante nuevo como "ya participó".
+// - Nadie puede desmarcar a alguien.
+// - Las asignaciones se guardan cifradas y no se pueden cambiar después de crearse.
+// - expiresAt: unos 6 meses después de crearse. Pasada esa fecha, la app borra la sala
+//   sola la próxima vez que alguien abre el amigo secreto. Antes, nadie puede borrarla.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /rooms/{roomId} {
+      allow get: if true;
+      // Solo para la limpieza: listar de a pocas y únicamente salas ya vencidas
+      allow list: if request.query.limit <= 10 && isExpired();
+      allow create: if isValidRoom();
+      allow update: if claimsOneParticipant();
+      allow delete: if isExpired();
+
+      match /assignments/{participantId} {
+        allow get: if true;
+        allow list: if false;
+        // Solo junto con la sala (mismo lote) y para un participante de esa sala
+        allow create: if participantId in getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.ids
+          && !exists(/databases/$(database)/documents/rooms/$(roomId))
+          && request.resource.data.keys().hasOnly(['iv', 'data', 'expiresAt'])
+          && request.resource.data.iv is string && request.resource.data.iv.size() < 40
+          && request.resource.data.data is string && request.resource.data.data.size() < 400
+          && isValidExpiration(request.resource.data.expiresAt);
+        allow update: if false;
+        allow delete: if isExpired();
+      }
+    }
+
+    function isValidRoom() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'participants', 'ids', 'claimed', 'createdAt', 'expiresAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.participants is list && d.participants.size() >= 3 && d.participants.size() <= 50
+        && d.ids is list && d.ids.size() == d.participants.size()
+        && d.claimed == {}
+        && d.createdAt == request.time
+        && isValidExpiration(d.expiresAt);
+    }
+
+    // Entre 5 y 7 meses desde ahora: nadie puede crear salas eternas
+    function isValidExpiration(expiresAt) {
+      return expiresAt is timestamp
+        && expiresAt > request.time + duration.value(150, 'd')
+        && expiresAt < request.time + duration.value(210, 'd');
+    }
+
+    function isExpired() {
+      return resource.data.expiresAt < request.time;
+    }
+
+    function claimsOneParticipant() {
+      let before = resource.data.claimed.keys();
+      let after = request.resource.data.claimed.keys();
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed'])
+        && after.size() == before.size() + 1
+        && after.hasAll(before)
+        && after.hasOnly(resource.data.ids);
+    }
+  }
+}

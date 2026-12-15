@@ -17,7 +17,10 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { IndexComponent } from './components/index/index.component';
 import { HomeComponent } from './components/home/home.component';
-import { RuletaComponent } from './components/ruleta/ruleta.component';
+import { RouletteComponent } from './components/roulette/roulette.component';
+import { SecretSantaCreateComponent } from './secret-santa/create/secret-santa-create.component';
+import { SecretSantaRoomComponent } from './secret-santa/room/secret-santa-room.component';
+import { SecretSantaPanelComponent } from './secret-santa/panel/secret-santa-panel.component';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -32,7 +35,10 @@ registerLocaleData(es);
     AppComponent,
     IndexComponent,
     HomeComponent,
-    RuletaComponent
+    RouletteComponent,
+    SecretSantaCreateComponent,
+    SecretSantaRoomComponent,
+    SecretSantaPanelComponent
   ],
   imports: [
     BrowserModule,

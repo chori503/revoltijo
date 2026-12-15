@@ -1,10 +1,10 @@
-<main class="ruleta">
-  <header class="ruleta-head">
+<main class="roulette">
+  <header class="roulette-head">
     <a routerLink="/" class="back-link"><span nz-icon nzType="arrow-left"></span> Inicio</a>
-    <h1 class="display ruleta-title">Ruleta</h1>
+    <h1 class="display roulette-title">Ruleta</h1>
   </header>
 
-  <div class="ruleta-layout">
+  <div class="roulette-layout">
     <!-- RUEDA -->
     <section class="stage" aria-label="Ruleta">
       <div class="wheel-wrap">
@@ -41,7 +41,7 @@
             [maxlength]="maxLabel" [(ngModel)]="newOption" (ngModelChange)="onInputChange()"
             [disabled]="spinning || options.length >= maxOptions"
             [attr.aria-invalid]="!!inputError" aria-describedby="nueva-opcion-help">
-          <button type="submit" class="btn-feria ghost" [disabled]="spinning || !newOption.trim()">
+          <button type="submit" class="btn-fair ghost" [disabled]="spinning || !newOption.trim()">
             <span nz-icon nzType="plus"></span> Agregar
           </button>
         </div>
@@ -90,8 +90,8 @@
         <p class="result-kicker">Salió</p>
         <p id="resultado" class="display result-name">{{ winner }}</p>
         <div class="result-actions">
-          <button type="button" class="btn-feria coral" (click)="acceptWinner(); spin()">Girar otra vez</button>
-          <button type="button" class="btn-feria ghost" (click)="acceptWinner()">Cerrar</button>
+          <button type="button" class="btn-fair coral" (click)="acceptWinner(); spin()">Girar otra vez</button>
+          <button type="button" class="btn-fair ghost" (click)="acceptWinner()">Cerrar</button>
         </div>
         @if (removeWinner) {
           <p class="result-note">Se quitará de la ruleta al cerrar.</p>
