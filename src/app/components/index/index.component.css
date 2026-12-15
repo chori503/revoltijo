@@ -52,6 +52,13 @@
   margin: 16px auto 0;
 }
 
+.deck-finished {
+  margin: 4px auto 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--coral-dark);
+}
+
 /* =========================
    JUEGO: CARTA + SEGUNDOS
    --stage-size es la altura de la carta y el diámetro del círculo,

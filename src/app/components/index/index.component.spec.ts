@@ -136,4 +136,30 @@ describe('IndexComponent', () => {
     expect(pickLatinVoice([spain, voice('en-US')])).toBe(spain);
     expect(pickLatinVoice([voice('en-US')])).toBeNull();
   });
+
+  it('should stop cleanly when all the cards came out, even after closing a modal', () => {
+    const tick = () => (component as any).tick();
+    component.randomCards = component.randomCards.slice(0, 3);
+    component.maxTime = 1;
+    component.funStartGame();
+    component.killTimer();
+
+    // Salen las 3 cartas y se acaba el mazo
+    for (let n = 0; n < 6; n++) {
+      tick();
+    }
+    expect(component.deckFinished).toBe(true);
+    expect(component.shownCount).toBe(3);
+
+    // Abrir y cerrar modales (o pausar) no debe intentar sacar más cartas
+    for (let n = 0; n < 3; n++) {
+      component.showModal();
+      component.handleCancel();
+      tick();
+    }
+    const ids = component.previousCards.map(c => c.id);
+    expect(ids.length).toBe(2);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(component.discoveredCards.length).toBe(3);
+  });
 });

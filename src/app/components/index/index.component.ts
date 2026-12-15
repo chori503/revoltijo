@@ -73,6 +73,8 @@ export class IndexComponent implements OnInit, OnDestroy {
   displaySeconds = 0;
   end = 'Tiempo expirado';
   isPaused = false;
+  // Ya salieron todas las cartas: el contador no vuelve a arrancar
+  deckFinished = false;
   private isRunning = false;
   private interval: any;
   private tickTimeout: any;
@@ -193,7 +195,7 @@ export class IndexComponent implements OnInit, OnDestroy {
 
   // Arranca o reanuda el conteo, continuando desde la fracción de segundo donde se detuvo
   startTimer(): void {
-    if (!this.startGame || this.finishedGame || this.isPaused || this.isRunning) {
+    if (!this.startGame || this.finishedGame || this.isPaused || this.isRunning || this.deckFinished) {
       return;
     }
     this.isRunning = true;
@@ -216,15 +218,20 @@ export class IndexComponent implements OnInit, OnDestroy {
     cancelAnimationFrame(this.animationFrame);
   }
   private tick(): void {
+    if (this.deckFinished) {
+      return;
+    }
     // Cada carta dura exactamente maxTime segundos; la siguiente aparece en el próximo tick
     if (this.seconds >= this.maxTime) {
-      this.i++;
-      this.seconds = 0;
-      if (this.i >= this.randomCards.length) {
+      if (this.i + 1 >= this.randomCards.length) {
+        // Era la última carta: se queda en pantalla y el juego espera a que alguien grite ¡Lotería!
+        this.deckFinished = true;
         this.killTimer();
         this.elapsedInSecond = 0;
         return;
       }
+      this.i++;
+      this.seconds = 0;
     }
     const card = this.randomCards[this.i];
     if (this.seconds === 0) {
@@ -235,9 +242,8 @@ export class IndexComponent implements OnInit, OnDestroy {
     this.tickStartedAt = performance.now();
   }
   private onNewCard(card: CardInfoDto): void {
-    if (this.i > 0) {
-      this.previousCards = [this.randomCards[this.i - 1], ...this.previousCards];
-    }
+    // Se recalcula desde el mazo (no se acumula) para que nunca haya cartas repetidas
+    this.previousCards = this.randomCards.slice(0, this.i).reverse();
     this.shownCount = this.i + 1;
     this.currentScript = pickRandom(card.script) ?? '';
     this.cardNameSelected = card.name as string;
@@ -265,7 +271,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     this.animationFrame = requestAnimationFrame(step);
   }
   togglePause(): void {
-    if (!this.startGame || this.finishedGame) {
+    if (!this.startGame || this.finishedGame || this.deckFinished) {
       return;
     }
     if (this.isPaused) {
@@ -355,6 +361,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     this.stopSpeaking();
     this.isCelebrating = false;
     this.isPaused = false;
+    this.deckFinished = false;
     this.i = 0;
     this.seconds = 0;
     this.displaySeconds = 0;

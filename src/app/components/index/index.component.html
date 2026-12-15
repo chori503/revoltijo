@@ -35,11 +35,14 @@
           }
         </div>
         <p class="loteria-script" [innerHTML]="loteriaScript"></p>
+        @if (deckFinished) {
+          <p class="deck-finished">Ya salieron las {{ randomCards.length }} cartas. ¿Alguien hizo lotería?</p>
+        }
         <div class="actions">
           <button type="button" class="btn-loteria btn-grito" (click)="showModal()">
             ¡Lotería!
           </button>
-          <span class="key-hint">o presiona <kbd>Espacio</kbd> · <kbd>P</kbd> pausa</span>
+          <span class="key-hint">o presiona <kbd>Espacio</kbd>@if (!deckFinished) { · <kbd>P</kbd> pausa}</span>
         </div>
         <!-- CARTAS QUE YA SALIERON -->
         @if (previousCards.length > 0) {
@@ -135,7 +138,7 @@
     <!-- ICONOS DEL HEADER: pausa (solo jugando) y ajustes -->
     <ng-template #extraTemplate>
       <div class="header-actions">
-        @if (startGame && !finishedGame) {
+        @if (startGame && !finishedGame && !deckFinished) {
           <button type="button" class="icon-btn" (click)="togglePause()"
             [attr.aria-label]="isPaused ? 'Reanudar' : 'Pausar'" [title]="isPaused ? 'Reanudar (P)' : 'Pausar (P)'">
             <span nz-icon [nzType]="isPaused ? 'play-circle' : 'pause-circle'" nzTheme="twotone" nzTwotoneColor="#e15b64"></span>
