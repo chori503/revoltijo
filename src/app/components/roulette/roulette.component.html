@@ -35,20 +35,20 @@
       <h2 id="opciones-title" class="panel-title">Opciones</h2>
 
       <form class="add-form" (ngSubmit)="addOption()">
-        <label for="nueva-opcion" class="field-label">Nueva opción</label>
+        <label for="new-option" class="field-label">Nueva opción</label>
         <div class="add-row">
-          <input #newOptionInput id="nueva-opcion" name="nueva-opcion" class="field" type="text" autocomplete="off"
+          <input #newOptionInput id="new-option" name="new-option" class="field" type="text" autocomplete="off" autocapitalize="sentences"
             [maxlength]="maxLabel" [(ngModel)]="newOption" (ngModelChange)="onInputChange()"
             [disabled]="spinning || options.length >= maxOptions"
-            [attr.aria-invalid]="!!inputError" aria-describedby="nueva-opcion-help">
+            [attr.aria-invalid]="!!inputError" aria-describedby="new-option-help">
           <button type="submit" class="btn-fair ghost" [disabled]="spinning || !newOption.trim()">
             <span nz-icon nzType="plus"></span> Agregar
           </button>
         </div>
         @if (inputError) {
-          <p id="nueva-opcion-help" class="field-error">{{ inputError }}</p>
+          <p id="new-option-help" class="field-error">{{ inputError }}</p>
         } @else {
-          <p id="nueva-opcion-help" class="field-help">Presiona Enter para agregarla. Máximo {{ maxOptions }}.</p>
+          <p id="new-option-help" class="field-help">Presiona Enter para agregarla. Máximo {{ maxOptions }}.</p>
         }
       </form>
 

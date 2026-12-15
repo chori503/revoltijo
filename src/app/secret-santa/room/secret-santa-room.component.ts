@@ -3,6 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { Participant, Room, SecretSantaError, SecretSantaErrorCode, SecretSantaService } from '../secret-santa.service';
 
 type Step = 'loading' | 'error' | 'choose' | 'reveal';
+/** Duración de la sacudida del regalo antes de revelar (igual que la animación "shake" del CSS) */
+const SHAKE_MS = 1100;
 
 @Component({
   selector: 'app-secret-santa-room',
@@ -29,6 +31,7 @@ export class SecretSantaRoomComponent implements OnInit {
   readonly me = signal<Participant | null>(null);
   readonly receiver = signal('');
   readonly flipped = signal(false);
+  readonly shaking = signal(false);
   /** Ya había participado desde este dispositivo: se muestra sin el sobre cerrado */
   readonly returning = signal(false);
 
@@ -102,8 +105,20 @@ export class SecretSantaRoomComponent implements OnInit {
     }
   }
 
+  /** Primero el regalo se sacude (suspenso) y después se voltea para mostrar el nombre */
   flip(): void {
-    this.flipped.set(true);
+    if (this.flipped() || this.shaking()) {
+      return;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.flipped.set(true);
+      return;
+    }
+    this.shaking.set(true);
+    setTimeout(() => {
+      this.shaking.set(false);
+      this.flipped.set(true);
+    }, SHAKE_MS);
   }
 
   private async showResult(me: Participant, returning: boolean): Promise<void> {

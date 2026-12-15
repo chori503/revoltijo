@@ -8,6 +8,10 @@ const LEGACY_STORAGE_KEY = 'ruleta.opciones';
 const MAX_OPTIONS = 24;
 const MAX_LABEL = 28;
 
+/** "pizza con piña" -> "Pizza con piña": solo la primera letra, porque no siempre son nombres */
+const capitalizeFirst = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase('es') + text.slice(1);
+
 /** Colores de la paleta, en orden, con el color de texto que contrasta con cada uno */
 const SEGMENT_COLORS: Array<{ fill: string; text: string }> = [
   { fill: '#0b5c5c', text: '#fffaaa' }, // teal
@@ -69,7 +73,7 @@ export class RouletteComponent implements AfterViewInit, OnDestroy {
   // OPCIONES
   // =========================
   addOption(): void {
-    const label = this.newOption.trim().replace(/\s+/g, ' ');
+    const label = capitalizeFirst(this.newOption.trim().replace(/\s+/g, ' '));
     if (!label) {
       return;
     }

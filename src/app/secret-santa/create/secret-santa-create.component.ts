@@ -6,6 +6,10 @@ import { canShare, copyText, share, whatsAppLink } from '../share';
 
 type LinkKind = 'participants' | 'panel';
 
+/** "maría josé" -> "María José". Solo toca la primera letra: "McDonald" se queda igual. */
+const capitalizeWords = (text: string): string =>
+  text.replace(/(^|\s)(\p{Ll})/gu, (_, space: string, letter: string) => space + letter.toLocaleUpperCase('es'));
+
 @Component({
   selector: 'app-secret-santa-create',
   templateUrl: './secret-santa-create.component.html',
@@ -41,7 +45,7 @@ export class SecretSantaCreateComponent implements OnInit {
 
   /** Acepta varios nombres a la vez, separados por coma o salto de línea (útil al pegar una lista) */
   addName(): void {
-    const parts = this.newName.split(/[,\n]/).map(n => n.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    const parts = this.newName.split(/[,\n]/).map(n => capitalizeWords(n.trim().replace(/\s+/g, ' '))).filter(Boolean);
     if (parts.length === 0) {
       return;
     }

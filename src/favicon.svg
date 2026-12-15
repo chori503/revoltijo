@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Revoltijo: rehilete de feria con los colores de la app, revueltos -->
+  <defs>
+    <path id="aspa" d="M32 32 C25 25 25 14 32 7 A25 25 0 0 1 57 32 C50 32 40 28 32 32 Z"/>
+  </defs>
+  <!-- Sombra sólida -->
+  <circle cx="33.5" cy="35" r="27" fill="#1c1230"/>
+  <!-- Aspas -->
+  <g stroke="#1c1230" stroke-width="3" stroke-linejoin="round">
+    <use href="#aspa" fill="#e15b64"/>
+    <use href="#aspa" fill="#0b5c5c" transform="rotate(90 32 32)"/>
+    <use href="#aspa" fill="#f8b26a" transform="rotate(180 32 32)"/>
+    <use href="#aspa" fill="#8a2c4a" transform="rotate(270 32 32)"/>
+  </g>
+  <!-- Contorno y centro -->
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#1c1230" stroke-width="3"/>
+  <circle cx="32" cy="32" r="5.5" fill="#fffaaa" stroke="#1c1230" stroke-width="3"/>
+</svg>
