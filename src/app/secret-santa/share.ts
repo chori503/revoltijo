@@ -13,7 +13,9 @@ export const canShare = (): boolean => typeof navigator !== 'undefined' && typeo
 
 export async function share(title: string, text: string, url: string): Promise<void> {
   try {
-    await navigator.share({ title, text, url });
+    // El link va dentro del texto y no en "url": si se manda aparte, WhatsApp (y otras apps)
+    // se quedan solo con el link y descartan el mensaje
+    await navigator.share({ title, text: `${text}\n\n${url}` });
   } catch {
     // El usuario cerró el menú: no es un error
   }

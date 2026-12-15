@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, OnInit, signal, ViewChild } from '@angular/core';
 import {
   MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
 } from '../secret-santa.service';
@@ -39,6 +39,7 @@ export class SecretSantaCreateComponent implements OnInit {
   readonly createdRoom = signal<SavedRoom | null>(null);
   readonly copied = signal<LinkKind | null>(null);
   readonly myRooms = signal(this.secretSanta.myRooms());
+  readonly forgetting = signal<SavedRoom | null>(null);
 
   ngOnInit(): void {
     // Limpieza de salas vencidas por debajo: no se espera ni se muestra nada
@@ -108,6 +109,28 @@ export class SecretSantaCreateComponent implements OnInit {
     } finally {
       this.creating.set(false);
     }
+  }
+
+  // =========================
+  // QUITAR SALAS DE ESTE DISPOSITIVO
+  // =========================
+  askToForget(room: SavedRoom): void {
+    this.forgetting.set(room);
+  }
+
+  @HostListener('document:keydown.escape')
+  cancelForget(): void {
+    this.forgetting.set(null);
+  }
+
+  /** Solo la quita de la lista local: la sala en Firestore sigue igual */
+  confirmForget(): void {
+    const room = this.forgetting();
+    if (room) {
+      this.secretSanta.forgetRoom(room.id);
+      this.myRooms.set(this.secretSanta.myRooms());
+    }
+    this.forgetting.set(null);
   }
 
   startOver(): void {
