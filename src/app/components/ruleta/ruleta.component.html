@@ -1,0 +1,102 @@
+<main class="ruleta">
+  <header class="ruleta-head">
+    <a routerLink="/" class="back-link"><span nz-icon nzType="arrow-left"></span> Inicio</a>
+    <h1 class="display ruleta-title">Ruleta</h1>
+  </header>
+
+  <div class="ruleta-layout">
+    <!-- RUEDA -->
+    <section class="stage" aria-label="Ruleta">
+      <div class="wheel-wrap">
+        <span class="pointer" aria-hidden="true"></span>
+        <canvas #wheel class="wheel" role="img"
+          [attr.aria-label]="'Ruleta con ' + options.length + ' opciones'"
+          [style.transform]="'rotate(' + rotation + 'deg)'"
+          [style.transition-duration.ms]="spinMs"></canvas>
+        <button type="button" class="hub" (click)="spin()" [disabled]="!canSpin"
+          [attr.aria-label]="spinning ? 'Girando' : 'Girar ruleta'">
+          <span class="display">{{ spinning ? '...' : 'Girar' }}</span>
+        </button>
+      </div>
+
+      <p class="stage-status" aria-live="polite">
+        @if (options.length < 2) {
+          Agrega al menos 2 opciones para girar.
+        } @else if (spinning) {
+          Girando...
+        } @else {
+          {{ options.length }} opciones en la ruleta
+        }
+      </p>
+    </section>
+
+    <!-- OPCIONES -->
+    <section class="panel" aria-labelledby="opciones-title">
+      <h2 id="opciones-title" class="panel-title">Opciones</h2>
+
+      <form class="add-form" (ngSubmit)="addOption()">
+        <label for="nueva-opcion" class="field-label">Nueva opción</label>
+        <div class="add-row">
+          <input #newOptionInput id="nueva-opcion" name="nueva-opcion" class="field" type="text" autocomplete="off"
+            [maxlength]="maxLabel" [(ngModel)]="newOption" (ngModelChange)="onInputChange()"
+            [disabled]="spinning || options.length >= maxOptions"
+            [attr.aria-invalid]="!!inputError" aria-describedby="nueva-opcion-help">
+          <button type="submit" class="btn-feria ghost" [disabled]="spinning || !newOption.trim()">
+            <span nz-icon nzType="plus"></span> Agregar
+          </button>
+        </div>
+        @if (inputError) {
+          <p id="nueva-opcion-help" class="field-error">{{ inputError }}</p>
+        } @else {
+          <p id="nueva-opcion-help" class="field-help">Presiona Enter para agregarla. Máximo {{ maxOptions }}.</p>
+        }
+      </form>
+
+      @if (options.length > 0) {
+        <ul class="chips">
+          @for (option of options; track option; let i = $index) {
+            <li class="chip">
+              <span class="chip-swatch" [style.background]="segmentColor(i)"></span>
+              <span class="chip-label">{{ option }}</span>
+              <button type="button" class="chip-remove" (click)="removeOption(i)" [disabled]="spinning"
+                [attr.aria-label]="'Quitar ' + option">
+                <span nz-icon nzType="close"></span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty">
+          <p>La ruleta está vacía. Escribe arriba lo que quieras sortear: nombres, comidas, retos...</p>
+        </div>
+      }
+
+      <div class="panel-foot">
+        <label class="toggle">
+          <input type="checkbox" [(ngModel)]="removeWinner" name="quitar-ganador">
+          <span>Quitar la opción ganadora después de cada giro</span>
+        </label>
+        @if (options.length > 0) {
+          <button type="button" class="link-btn" (click)="clearOptions()" [disabled]="spinning">Vaciar ruleta</button>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- RESULTADO -->
+  @if (winner) {
+    <div class="result-backdrop" (click)="acceptWinner()">
+      <div class="result" role="dialog" aria-modal="true" aria-labelledby="resultado" (click)="$event.stopPropagation()">
+        <p class="result-kicker">Salió</p>
+        <p id="resultado" class="display result-name">{{ winner }}</p>
+        <div class="result-actions">
+          <button type="button" class="btn-feria coral" (click)="acceptWinner(); spin()">Girar otra vez</button>
+          <button type="button" class="btn-feria ghost" (click)="acceptWinner()">Cerrar</button>
+        </div>
+        @if (removeWinner) {
+          <p class="result-note">Se quitará de la ruleta al cerrar.</p>
+        }
+      </div>
+    </div>
+  }
+</main>

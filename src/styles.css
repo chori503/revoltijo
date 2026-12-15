@@ -115,3 +115,71 @@ body::before {
   background: url('assets/img/horizontal-lines.svg') center / cover no-repeat;
   pointer-events: none;
 }
+/* =========================
+   BASE COMPARTIDA (inicio, ruleta, amigo secreto)
+   Mismo lenguaje que la lotería: bordes de tinta, sombra sólida, Rye para títulos.
+   Radio único: 10px en botones e inputs, 16px en paneles.
+========================= */
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--tinta);
+}
+
+.display {
+  font-family: 'Rye', 'Georgia', serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.btn-feria {
+  --face: var(--teal);
+  --face-hover: var(--teal-dark);
+  --ink: var(--crema);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.7em 1.4em;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--face);
+  box-shadow: 0 5px 0 var(--tinta);
+  color: var(--ink);
+  font-family: 'Rye', 'Georgia', serif;
+  font-size: clamp(16px, calc(1vw + 10px), 22px);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+.btn-feria:hover { background: var(--face-hover); }
+.btn-feria:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tinta); }
+.btn-feria:focus-visible { outline: 3px solid var(--morado); outline-offset: 4px; }
+.btn-feria:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 0 5px 0 var(--tinta); }
+.btn-feria.coral { --face: var(--coral); --face-hover: var(--coral-dark); }
+.btn-feria.morado { --face: var(--morado); --face-hover: var(--morado-dark); }
+.btn-feria.ghost { --face: #fffdf0; --face-hover: #fff6c8; --ink: var(--tinta); font-family: 'Outfit', system-ui, sans-serif; font-weight: 600; font-size: 15px; padding: 0.55em 1em; box-shadow: 0 3px 0 var(--tinta); }
+.btn-feria.ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  background: #fffdf0;
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--tinta);
+}
+.back-link:hover { color: var(--tinta); background: #fff6c8; }
+.back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-feria, .back-link { transition: none; }
+}

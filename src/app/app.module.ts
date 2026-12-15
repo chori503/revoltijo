@@ -16,6 +16,8 @@ import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { IndexComponent } from './components/index/index.component';
+import { HomeComponent } from './components/home/home.component';
+import { RuletaComponent } from './components/ruleta/ruleta.component';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -28,7 +30,9 @@ registerLocaleData(es);
 @NgModule({
   declarations: [
     AppComponent,
-    IndexComponent
+    IndexComponent,
+    HomeComponent,
+    RuletaComponent
   ],
   imports: [
     BrowserModule,

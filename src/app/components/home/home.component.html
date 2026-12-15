@@ -1,0 +1,42 @@
+<main class="home">
+  <header class="home-head">
+    <p class="display brand">Revoltijo</p>
+    <h1 class="display home-title">¿Qué jugamos hoy?</h1>
+    <p class="home-sub">Un poco de todo para jugar con tu gente.</p>
+  </header>
+
+  <nav class="games" aria-label="Juegos">
+    <!-- Lotería: el juego principal, ocupa el bloque grande -->
+    <a routerLink="/loteria" class="tile tile-loteria">
+      <div class="fan" aria-hidden="true">
+        @for (card of fanCards; track card.src; let i = $index) {
+          <img [src]="card.src" [alt]="card.alt" class="fan-card" [style.--i]="i - 1" width="336" height="474">
+        }
+      </div>
+      <div class="tile-copy">
+        <h2 class="display tile-title">Lotería</h2>
+        <p class="tile-text">Canta las 54 cartas con versos y revisa los tableros ganadores.</p>
+        <span class="btn-feria coral tile-cta">Jugar</span>
+      </div>
+    </a>
+
+    <!-- Amigo secreto: en construcción -->
+    <div class="tile tile-amigo is-soon" aria-disabled="true">
+      <span class="tile-icon" aria-hidden="true"><span nz-icon nzType="gift" nzTheme="outline"></span></span>
+      <div class="tile-copy">
+        <h2 class="display tile-title">Amigo secreto</h2>
+        <p class="tile-text">Crea una sala, comparte el link y cada quien descubre a quién le regala.</p>
+        <span class="soon">Muy pronto</span>
+      </div>
+    </div>
+
+    <!-- Ruleta -->
+    <a routerLink="/ruleta" class="tile tile-ruleta">
+      <span class="mini-wheel" aria-hidden="true"></span>
+      <div class="tile-copy">
+        <h2 class="display tile-title">Ruleta</h2>
+        <p class="tile-text">Escribe las opciones y deja que la suerte decida.</p>
+      </div>
+    </a>
+  </nav>
+</main>

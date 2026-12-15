@@ -1,12 +1,18 @@
-# Lotería Angular
+# Revoltijo
 
-Aplicación web desarrollada con Angular que simula el juego tradicional de la lotería, permitiendo visualizar cartas y recrear la dinámica del juego de forma digital.
+Un poco de todo para jugar con tu gente: lotería, amigo secreto y ruleta en una sola aplicación web hecha con Angular.
+
+## Juegos
+
+- **Lotería**: el juego principal. Canta las cartas con versos y verifica los tableros ganadores.
+- **Amigo secreto** (en construcción): crea una sala, comparte el link y cada participante descubre a quién le regala.
+- **Ruleta**: escribe las opciones y gira. Las opciones se guardan en el navegador.
 
 ## Descripción
 
 Este proyecto es una aplicación frontend construida con Angular 22 que implementa una versión digital del clásico juego de lotería. Está orientado a demostrar el manejo de componentes, eventos y renderizado dinámico, así como la integración de una interfaz moderna utilizando ng-zorro.
 
-## Funcionalidades
+## Funcionalidades de la lotería
 
 - Las cartas se barajan y se cantan una por una, con su verso y un contador de segundos.
 - **Barra espaciadora**: comenzar juego, gritar ¡Lotería! y volver a jugar. **P**: pausar / reanudar.
@@ -50,10 +56,10 @@ python scripts/convert-cards.py
 
 Clonar el repositorio:
 ```bash
-git clone https://github.com/chori503/loteria-angular.git
+git clone https://github.com/chori503/revoltijo.git
 ```
 ```bash
-cd loteria-angular
+cd revoltijo
 ```
 Instalar dependencias:
 ```bash
@@ -94,7 +100,7 @@ npm install angular-cli-ghpages --save-dev
 Generar build con base-href:
 
 ```bash
-npx ng build --base-href /loteria-angular/
+npx ng build --base-href /revoltijo/
 ```
 Publicar en GitHub Pages:
 ```bash
@@ -102,13 +108,13 @@ npx angular-cli-ghpages --dir=dist/loteria
 ```
 Acceder a la aplicación:
 ```bash
-https://chori503.github.io/loteria-angular/
+https://chori503.github.io/revoltijo/
 ```
 ## Notas importantes
 
 El nombre correcto de la carpeta de salida es dist/loteria
-Es necesario usar --base-href /loteria-angular/ para que funcione en GitHub Pages
-Ejecuta el build desde PowerShell o CMD: Git Bash convierte `/loteria-angular/` en una ruta de Windows y la página queda en blanco (si usas Git Bash, antepón `MSYS_NO_PATHCONV=1`)
+Es necesario usar --base-href /revoltijo/ para que funcione en GitHub Pages
+Ejecuta el build desde PowerShell o CMD: Git Bash convierte `/revoltijo/` en una ruta de Windows y la página queda en blanco (si usas Git Bash, antepón `MSYS_NO_PATHCONV=1`)
 Este proyecto usa Angular 22 y requiere Node.js 22.22+ o 24.15+ (probado con Node 24.21)
 
 ## Mejoras pendientes

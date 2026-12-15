@@ -138,6 +138,9 @@
     <!-- ICONOS DEL HEADER: pausa (solo jugando) y ajustes -->
     <ng-template #extraTemplate>
       <div class="header-actions">
+        <a routerLink="/" class="icon-btn" aria-label="Volver al inicio" title="Inicio">
+          <span nz-icon nzType="home" nzTheme="twotone" nzTwotoneColor="#e15b64"></span>
+        </a>
         @if (startGame && !finishedGame && !deckFinished) {
           <button type="button" class="icon-btn" (click)="togglePause()"
             [attr.aria-label]="isPaused ? 'Reanudar' : 'Pausar'" [title]="isPaused ? 'Reanudar (P)' : 'Pausar (P)'">

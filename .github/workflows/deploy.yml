@@ -32,10 +32,10 @@ jobs:
 
       - run: npm test -- --watch=false
 
-      - run: npx ng build --base-href /loteria-angular/
+      - run: npx ng build --base-href /revoltijo/
 
       # GitHub Pages no conoce las rutas de Angular: 404.html = index.html
-      # para que recargar /loteria-angular/index no dé 404
+      # para que recargar /revoltijo/ruleta no dé 404
       - run: cp dist/loteria/index.html dist/loteria/404.html
 
       - uses: actions/configure-pages@v6
