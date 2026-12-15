@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, O
 import {
   MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_PARTICIPANTS, MAX_ROOM_NAME_LENGTH, MIN_PARTICIPANTS, SavedRoom, SecretSantaError, SecretSantaService
 } from '../secret-santa.service';
-import { canShare, copyText, inviteMessage, inviteTitle, share, whatsAppLink } from '../share';
+import { canShare, copyText, inviteMessage, inviteTitle, isAppleMobile, share, whatsAppLink } from '../share';
 
 type LinkKind = 'participants' | 'panel';
 
@@ -27,6 +27,10 @@ export class SecretSantaCreateComponent implements OnInit {
   readonly maxRoomNameLength = MAX_ROOM_NAME_LENGTH;
   readonly maxNotesLength = MAX_NOTES_LENGTH;
   readonly canShare = canShare();
+  /** En iPhone el botón principal es "Enviar por WhatsApp": su menú de compartir recorta el mensaje */
+  readonly whatsAppFirst = isAppleMobile();
+  readonly messageCopied = signal(false);
+  private copiedMessageTimer?: ReturnType<typeof setTimeout>;
 
   roomName = '';
   notes = '';
@@ -164,8 +168,19 @@ export class SecretSantaCreateComponent implements OnInit {
     }
   }
 
-  shareLink(room: SavedRoom): void {
-    share(inviteTitle(room.name), inviteMessage(room.name, room.notes), this.participantLink(room));
+  async shareLink(room: SavedRoom): Promise<void> {
+    const copied = await share(inviteTitle(room.name), inviteMessage(room.name, room.notes), this.participantLink(room));
+    this.flashCopiedMessage(copied);
+  }
+
+  /** Muestra unos segundos el aviso de que el mensaje completo quedó copiado */
+  private flashCopiedMessage(copied: boolean): void {
+    if (!copied) {
+      return;
+    }
+    clearTimeout(this.copiedMessageTimer);
+    this.messageCopied.set(true);
+    this.copiedMessageTimer = setTimeout(() => this.messageCopied.set(false), 12000);
   }
 
   whatsApp(room: SavedRoom): string {
