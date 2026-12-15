@@ -13,5 +13,33 @@
 </head>
 <body>
   <app-root></app-root>
+  <!-- Sin JavaScript la app no puede funcionar: en lugar de una página en blanco, se pide activarlo -->
+  <noscript>
+    <style>
+      app-root { display: none; }
+      .no-js {
+        position: fixed; inset: 0; z-index: 1;
+        display: grid; place-items: center; padding: 24px;
+        background: linear-gradient(120deg, #e15b64, #f8b26a);
+        font-family: 'Outfit', system-ui, sans-serif; color: #1c1230;
+      }
+      .no-js-card {
+        max-width: 420px; padding: 28px 26px; text-align: center;
+        background: #fffdf0; border: 2px solid #1c1230; border-radius: 16px;
+        box-shadow: 0 6px 0 #1c1230;
+      }
+      .no-js-title {
+        margin: 0 0 10px; font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+        font-size: 28px; font-weight: 800; letter-spacing: -0.02em;
+      }
+      .no-js-text { margin: 0; font-size: 16px; line-height: 1.5; }
+    </style>
+    <div class="no-js" role="alert">
+      <div class="no-js-card">
+        <p class="no-js-title">Activa JavaScript</p>
+        <p class="no-js-text">Revoltijo necesita JavaScript para funcionar. Actívalo en la configuración de tu navegador y vuelve a cargar la página.</p>
+      </div>
+    </div>
+  </noscript>
 </body>
 </html>
