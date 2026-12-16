@@ -88,9 +88,12 @@ export class SecretSantaRoomComponent implements OnInit {
     }
     this.sending.set(true);
     try {
+      // Primero se descifra y después se marca el nombre: si la clave del link está mal
+      // (por ejemplo, se cortó al copiarlo), el nombre no queda gastado
+      const receiver = await this.secretSanta.getReceiver(this.roomId, p.id, this.key);
       await this.secretSanta.claim(this.roomId, p.id);
       this.confirming.set(null);
-      await this.showResult(p, false);
+      this.showReceiver(p, receiver, false);
     } catch (e) {
       this.confirming.set(null);
       if (e instanceof SecretSantaError && e.code === 'already-claimed') {
@@ -122,9 +125,12 @@ export class SecretSantaRoomComponent implements OnInit {
   }
 
   private async showResult(me: Participant, returning: boolean): Promise<void> {
-    const name = await this.secretSanta.getReceiver(this.roomId, me.id, this.key);
+    this.showReceiver(me, await this.secretSanta.getReceiver(this.roomId, me.id, this.key), returning);
+  }
+
+  private showReceiver(me: Participant, receiver: string, returning: boolean): void {
     this.me.set(me);
-    this.receiver.set(name);
+    this.receiver.set(receiver);
     this.returning.set(returning);
     this.flipped.set(returning);
     this.step.set('reveal');
